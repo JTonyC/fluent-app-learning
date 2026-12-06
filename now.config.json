@@ -1,0 +1,6 @@
+{
+    "scope": "x_2328249_fluent_l",
+    "scopeId": "db369a68ee9f41d88d326a71e0cfbc8c",
+    "name": "fluent-learning",
+    "tsconfigPath": "./src/server/tsconfig.json"
+}
