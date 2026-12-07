@@ -1,23 +1,23 @@
 # YAML file for building and deploying a ServiceNow application using GitHub Actions
-# Push #02
+# Push #03
 
-name: BuildServiceNow App
+name: Build ServiceNow App
 
 on:
   push:
     branches:
       - main
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
+env:
+  SN_SDK_NODE_ENV: SN_SDK_CI_INSTALL
+  SN_SDK_AUTH_TYPE: oauth
+  SN_SDK_INSTANCE_URL: ${{ secrets.SN_SDK_INSTANCE_URL }}
+  SN_SDK_OAUTH_CLIENT_ID: ${{ secrets.SN_SDK_OAUTH_CLIENT_ID }}
+  SN_SDK_OAUTH_CLIENT_SECRET: ${{ secrets.SN_SDK_OAUTH_CLIENT_SECRET }}
 
-    env:
-      SN_SDK_NODE_ENV: SN_SDK_CI_INSTALL
-      SN_SDK_AUTH_TYPE: oauth
-      SN_SDK_INSTANCE_URL: ${{ SECRETS.SN_SDK_INSTANCE_URL }}
-      SN_SDK_OAUTH_CLIENT_ID: ${{ secrets.SN_SDK_OAUTH_CLIENT_ID }}
-      SN_SDK_OAUTH_CLIENT_SECRET: ${{ secrets.SN_SDK_OAUTH_CLIENT_SECRET }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -33,6 +33,22 @@ jobs:
 
       - name: Build Application
         run: npx now-sdk build --frozenKeys
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install Dependencies
+        run: npm ci
 
       - name: Deploy Application
         run: npx now-sdk deploy
