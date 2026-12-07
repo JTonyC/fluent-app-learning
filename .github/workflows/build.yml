@@ -35,7 +35,7 @@ jobs:
         run: npx now-sdk build --frozenKeys
 
   deploy:
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
 
     steps:
